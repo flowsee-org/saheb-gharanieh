@@ -73,6 +73,9 @@ jobs:
           node-version: '24'
           cache: npm
 
+      - name: Update npm
+        run: npm install --global npm@latest
+
       - name: Show Node versions
         run: |
           node --version

@@ -1,15 +1,36 @@
 @props(['title' => null, 'metaDescription' => null])
 
+@php
+    $siteTitle = $title ? $title.' | کافه صاحبقرانیه' : 'کافه صاحبقرانیه';
+    $siteDescription = $metaDescription ?? 'منوی دیجیتال کافه صاحبقرانیه — نوشیدنی‌های گرم، نوشیدنی‌های سرد و قلیان';
+    $socialImage = asset('images/saheb-gharanieh-social.jpg');
+@endphp
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#1A1A1A">
-    <meta name="description"
-          content="{{ $metaDescription ?? 'منوی دیجیتال کافه صاحبقرانیه — نوشیدنی‌های گرم، نوشیدنی‌های سرد و قلیان' }}">
+    <meta name="description" content="{{ $siteDescription }}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="fa_IR">
+    <meta property="og:site_name" content="کافه صاحبقرانیه">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="{{ $siteTitle }}">
+    <meta property="og:description" content="{{ $siteDescription }}">
+    <meta property="og:image" content="{{ $socialImage }}">
+    <meta property="og:image:secure_url" content="{{ $socialImage }}">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="لوگوی کافه صاحبقرانیه">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $siteTitle }}">
+    <meta name="twitter:description" content="{{ $siteDescription }}">
+    <meta name="twitter:image" content="{{ $socialImage }}">
 
-    <title>{{ $title ? $title.' | کافه صاحبقرانیه' : 'کافه صاحبقرانیه' }}</title>
+    <title>{{ $siteTitle }}</title>
 
     {{-- Theme before first paint: dark unless the visitor chose light. Inline on
          purpose — the bundle is deferred, which would flash the wrong palette. --}}
@@ -28,7 +49,11 @@
 
     <link rel="preload" href="{{ asset('fonts/vazirmatn-arabic-wght-normal.woff2') }}" as="font" type="font/woff2"
           crossorigin>
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('favicon.svg?v=20261009') }}" type="image/svg+xml" sizes="any">
+    <link rel="icon" href="{{ asset('favicon-32x32.png?v=20261009') }}" type="image/png" sizes="32x32">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico?v=20261009') }}" type="image/x-icon">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png?v=20261009') }}" sizes="180x180">
+    <link rel="canonical" href="{{ url()->current() }}">
 
     @vite([
          'resources/css/app.css',

@@ -22,6 +22,17 @@ class LandingPageTest extends TestCase
             ->assertSee('میعادگاه دوستی‌های قدیمی.', false);
     }
 
+    public function test_it_publishes_the_brand_logo_for_favicons_and_social_previews(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('rel="icon" href="'.asset('favicon.svg?v=20261009').'"', false)
+            ->assertSee('property="og:image" content="'.asset('images/saheb-gharanieh-social.jpg').'"', false)
+            ->assertSee('name="twitter:card" content="summary_large_image"', false);
+
+        $this->assertFileExists(public_path('images/saheb-gharanieh-social.jpg'));
+    }
+
     public function test_it_shows_only_categories_promoted_to_a_landing_card(): void
     {
         $promoted = Category::factory()->onLanding(1)->create([

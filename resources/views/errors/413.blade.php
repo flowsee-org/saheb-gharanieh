@@ -20,7 +20,10 @@
 
     <link rel="preload" href="{{ asset('fonts/vazirmatn-arabic-wght-normal.woff2') }}" as="font" type="font/woff2"
           crossorigin>
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('favicon.svg?v=20261009') }}" type="image/svg+xml" sizes="any">
+    <link rel="icon" href="{{ asset('favicon-32x32.png?v=20261009') }}" type="image/png" sizes="32x32">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico?v=20261009') }}" type="image/x-icon">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png?v=20261009') }}" sizes="180x180">
 
     @vite(['resources/css/app.css', 'resources/css/admin.css'])
 </head>
