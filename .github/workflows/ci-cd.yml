@@ -119,10 +119,10 @@ jobs:
       - name: Deploy to production server
         uses: appleboy/ssh-action@v1.2.2
         with:
-          host: ${{ secrets.DEPLOY_HOST }}
+          host: 46.34.163.250
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-          port: ${{ secrets.DEPLOY_PORT }}
+          port: 22
           timeout: 60s
           script: |
             set -e
