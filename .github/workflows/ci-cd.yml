@@ -73,16 +73,13 @@ jobs:
           node-version: '24'
           cache: npm
 
-      - name: Update npm
-        run: npm install --global npm@latest
-
       - name: Show Node versions
         run: |
           node --version
           npm --version
 
       - name: Install Node dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Build frontend assets
         run: npm run build
@@ -169,7 +166,7 @@ jobs:
 
             echo "==> Installing Node dependencies"
 
-            npm ci
+            npm ci --legacy-peer-deps
 
             # ----------------------------------
             # Laravel
