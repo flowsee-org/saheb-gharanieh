@@ -175,7 +175,7 @@ jobs:
           mkdir -p "$RELEASE_DIR"
           tar --no-same-owner -xzf "$RELEASE_ARCHIVE" -C "$RELEASE_DIR"
 
-          echo "==> Preparing PHP dependencies before activating the release"
+          echo "==> Preparing PHP packages before activating the release"
           rm -rf "$VENDOR_NEXT"
           COMPOSER_VENDOR_DIR="$VENDOR_NEXT" composer install \
             --working-dir="$RELEASE_DIR" \
@@ -183,7 +183,6 @@ jobs:
             --no-interaction \
             --prefer-dist \
             --no-progress \
-            --optimize-autoloader \
             --no-scripts
 
           echo "==> Activating application files"
@@ -256,6 +255,12 @@ jobs:
             fi
             exit 1
           fi
+          echo "==> Rebuilding the optimized autoloader from the active project path"
+          composer dump-autoload \
+            --working-dir="$PROJECT_DIR" \
+            --no-dev \
+            --no-interaction \
+            --optimize
           echo "==> Discovering Laravel packages"
           php artisan package:discover --ansi
           php artisan vendor:publish --tag=laravel-assets --ansi --force
