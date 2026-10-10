@@ -107,7 +107,7 @@ jobs:
       github.event_name == 'push' &&
       github.ref == 'refs/heads/main'
 
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, production]
 
     environment:
       name: production
@@ -116,10 +116,10 @@ jobs:
       contents: read
 
     steps:
-      - name: Deploy to production server
+      - name: Deploy to production server over loopback
         uses: appleboy/ssh-action@v1.2.2
         with:
-          host: 46.34.163.250
+          host: 127.0.0.1
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           port: 22
