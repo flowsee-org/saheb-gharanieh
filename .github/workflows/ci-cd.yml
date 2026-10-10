@@ -163,23 +163,82 @@ jobs:
 
           PROJECT_DIR="/var/www/saheb-gharanieh"
           RELEASE_ARCHIVE="$RUNNER_TEMP/saheb-release/saheb-release.tar.gz"
+          RELEASE_DIR="$PROJECT_DIR/.release-$GITHUB_SHA"
           VENDOR_NEXT="$PROJECT_DIR/.vendor-next-$GITHUB_SHA"
           ORIGINAL_VENDOR="$PROJECT_DIR/.vendor-before-github-actions"
           PREVIOUS_VENDOR="$PROJECT_DIR/.vendor-previous-$GITHUB_SHA"
+          PREVIOUS_PATHS=()
           cd "$PROJECT_DIR"
 
-          echo "==> Installing tested source and frontend build"
-          tar --no-same-owner -xzf "$RELEASE_ARCHIVE" -C "$PROJECT_DIR"
+          echo "==> Extracting tested source into a staging directory"
+          rm -rf "$RELEASE_DIR"
+          mkdir -p "$RELEASE_DIR"
+          tar --no-same-owner -xzf "$RELEASE_ARCHIVE" -C "$RELEASE_DIR"
 
-          echo "==> Installing PHP dependencies"
+          echo "==> Preparing PHP dependencies before activating the release"
           rm -rf "$VENDOR_NEXT"
           COMPOSER_VENDOR_DIR="$VENDOR_NEXT" composer install \
+            --working-dir="$RELEASE_DIR" \
             --no-dev \
             --no-interaction \
             --prefer-dist \
             --no-progress \
             --optimize-autoloader \
             --no-scripts
+
+          echo "==> Activating application files"
+          for name in app bootstrap config deploy images refrence public resources routes tests; do
+            source="$RELEASE_DIR/$name"
+            target="$PROJECT_DIR/$name"
+            [ -e "$source" ] || continue
+            if [ -e "$target" ]; then
+              original="$PROJECT_DIR/.deploy-original-$name"
+              if [ ! -e "$original" ]; then
+                mv "$target" "$original"
+              else
+                previous="$PROJECT_DIR/.deploy-previous-$GITHUB_SHA-$name"
+                mv "$target" "$previous"
+                PREVIOUS_PATHS+=("$previous")
+              fi
+            fi
+            mv "$source" "$target"
+          done
+
+          echo "==> Updating database migrations while preserving the production database"
+          if [ -d "$RELEASE_DIR/database" ]; then
+            for source in "$RELEASE_DIR"/database/* "$RELEASE_DIR"/database/.[!.]* "$RELEASE_DIR"/database/..?*; do
+              [ -e "$source" ] || [ -L "$source" ] || continue
+              name="${source##*/}"
+              [ "$name" = "database.sqlite" ] && continue
+              target="$PROJECT_DIR/database/$name"
+              if [ -e "$target" ] || [ -L "$target" ]; then
+                original="$PROJECT_DIR/.deploy-original-database-$name"
+                if [ ! -e "$original" ]; then
+                  mv "$target" "$original"
+                else
+                  previous="$PROJECT_DIR/.deploy-previous-$GITHUB_SHA-database-$name"
+                  mv "$target" "$previous"
+                  PREVIOUS_PATHS+=("$previous")
+                fi
+              fi
+              mv "$source" "$target"
+            done
+          fi
+
+          echo "==> Updating project files"
+          for source in "$RELEASE_DIR"/* "$RELEASE_DIR"/.[!.]* "$RELEASE_DIR"/..?*; do
+            [ -e "$source" ] || [ -L "$source" ] || continue
+            name="${source##*/}"
+            case "$name" in
+              app|bootstrap|config|database|deploy|images|public|refrence|resources|routes|tests|storage|vendor|node_modules)
+                continue
+                ;;
+            esac
+            if [ -d "$source" ]; then
+              continue
+            fi
+            mv -f "$source" "$PROJECT_DIR/$name"
+          done
 
           echo "==> Activating PHP dependencies"
           if [ -e "$PROJECT_DIR/vendor" ]; then
@@ -197,10 +256,6 @@ jobs:
             fi
             exit 1
           fi
-          if [ -n "${VENDOR_BACKUP:-}" ] && [ "$VENDOR_BACKUP" = "$PREVIOUS_VENDOR" ]; then
-            rm -rf "$PREVIOUS_VENDOR"
-          fi
-
           echo "==> Discovering Laravel packages"
           php artisan package:discover --ansi
           php artisan vendor:publish --tag=laravel-assets --ansi --force
@@ -219,3 +274,11 @@ jobs:
 
           printf '%s\n' "$GITHUB_SHA" > "$PROJECT_DIR/.deployed-sha"
           echo "Deployment completed. Commit: $(cat "$PROJECT_DIR/.deployed-sha")"
+
+          if [ -n "${VENDOR_BACKUP:-}" ] && [ "$VENDOR_BACKUP" = "$PREVIOUS_VENDOR" ]; then
+            rm -rf "$PREVIOUS_VENDOR"
+          fi
+          for previous in "${PREVIOUS_PATHS[@]}"; do
+            rm -rf "$previous"
+          done
+          rm -rf "$RELEASE_DIR"
