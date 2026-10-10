@@ -150,6 +150,14 @@ jobs:
           test -d "$PROJECT_DIR"
           test -f "$RELEASE_ARCHIVE"
           tar -tzf "$RELEASE_ARCHIVE" >/dev/null
+          echo "Project directory: $(stat -c '%U:%G %A' "$PROJECT_DIR")"
+          echo "Vendor directory: $(stat -c '%U:%G %A' "$PROJECT_DIR/vendor" 2>/dev/null || echo missing)"
+          echo "PHP runtime user: $(stat -c '%U:%G' "$PROJECT_DIR/artisan" 2>/dev/null || true)"
+          if sudo -n true 2>/dev/null; then
+            echo "Passwordless sudo: available"
+          else
+            echo "Passwordless sudo: unavailable"
+          fi
           for path in "$PROJECT_DIR" "$PROJECT_DIR/app" "$PROJECT_DIR/database" "$PROJECT_DIR/public" "$PROJECT_DIR/resources" "$PROJECT_DIR/routes" "$PROJECT_DIR/bootstrap/cache" "$PROJECT_DIR/storage"; do
             test -w "$path" || { echo "No write access to $path" >&2; exit 1; }
           done
