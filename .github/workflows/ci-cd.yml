@@ -116,85 +116,54 @@ jobs:
       contents: read
 
     steps:
-      - name: Deploy to production server over loopback
-        uses: appleboy/ssh-action@v1.2.2
-        with:
-          host: 127.0.0.1
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.DEPLOY_SSH_KEY }}
-          port: 22
-          timeout: 60s
-          script: |
-            set -e
+      - name: Check production runner access
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT_DIR="/var/www/saheb-gharanieh"
+          echo "Deploy runner: $(id -un) on $(hostname)"
+          test -d "$PROJECT_DIR/.git"
+          for path in "$PROJECT_DIR" "$PROJECT_DIR/.git" "$PROJECT_DIR/public" "$PROJECT_DIR/bootstrap/cache" "$PROJECT_DIR/storage"; do
+            test -w "$path" || { echo "No write access to $path" >&2; exit 1; }
+          done
+          git -C "$PROJECT_DIR" fetch origin main
 
-            PROJECT_DIR="/var/www/saheb-gharanieh"
+      - name: Deploy to production server
+        shell: bash
+        run: |
+          set -euo pipefail
 
-            echo "========================================"
-            echo "Starting production deployment"
-            echo "========================================"
+          PROJECT_DIR="/var/www/saheb-gharanieh"
+          cd "$PROJECT_DIR"
 
-            cd "$PROJECT_DIR"
+          echo "==> Current commit"
+          git rev-parse --short HEAD
 
-            echo "==> Current commit"
-            git rev-parse --short HEAD
+          echo "==> Reset to latest main"
+          git reset --hard origin/main
 
-            echo "==> Fetch latest main"
-            git fetch origin main
+          echo "==> Installing PHP dependencies"
+          composer install \
+            --no-dev \
+            --no-interaction \
+            --prefer-dist \
+            --no-progress \
+            --optimize-autoloader
 
-            echo "==> Reset to origin/main"
-            git reset --hard origin/main
+          echo "==> Installing Node dependencies"
+          npm ci
 
-            echo "==> Deployed commit"
-            git rev-parse --short HEAD
+          echo "==> Running database migrations"
+          php artisan migrate --force
 
-            # ----------------------------------
-            # PHP dependencies
-            # ----------------------------------
+          echo "==> Creating storage symlink"
+          php artisan storage:link || true
 
-            echo "==> Installing PHP dependencies"
+          echo "==> Clearing Laravel caches"
+          php artisan optimize:clear
 
-            composer install \
-              --no-dev \
-              --no-interaction \
-              --prefer-dist \
-              --no-progress \
-              --optimize-autoloader
+          echo "==> Optimizing Laravel"
+          php artisan optimize
 
-            # ----------------------------------
-            # Node dependencies
-            # ----------------------------------
-
-            echo "==> Installing Node dependencies"
-
-            npm ci
-
-            # ----------------------------------
-            # Laravel
-            # ----------------------------------
-
-            echo "==> Running database migrations"
-
-            php artisan migrate --force
-
-            echo "==> Creating storage symlink"
-
-            php artisan storage:link || true
-
-            echo "==> Clearing Laravel caches"
-
-            php artisan optimize:clear
-
-            echo "==> Optimizing Laravel"
-
-            php artisan optimize
-
-            # ----------------------------------
-            # Finished
-            # ----------------------------------
-
-            echo "========================================"
-            echo "Deployment completed successfully"
-            echo "========================================"
-
-            echo "Final commit:"
-            git rev-parse HEAD
+          echo "Deployment completed. Final commit:"
+          git rev-parse HEAD
