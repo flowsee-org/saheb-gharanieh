@@ -95,6 +95,24 @@ jobs:
           DB_DATABASE: database/database.sqlite
         run: php artisan test
 
+      - name: Package tested production release
+        run: |
+          tar -czf "$RUNNER_TEMP/saheb-release.tar.gz" \
+            --exclude='./.git' \
+            --exclude='./.env' \
+            --exclude='./database/database.sqlite' \
+            --exclude='./node_modules' \
+            --exclude='./storage' \
+            --exclude='./vendor' \
+            .
+
+      - name: Upload tested production release
+        uses: actions/upload-artifact@v4
+        with:
+          name: saheb-release
+          path: ${{ runner.temp }}/saheb-release.tar.gz
+          if-no-files-found: error
+
   # ==========================================
   # PRODUCTION DEPLOYMENT
   # ==========================================
@@ -116,17 +134,29 @@ jobs:
       contents: read
 
     steps:
+      - name: Download tested production release
+        uses: actions/download-artifact@v4
+        with:
+          name: saheb-release
+          path: ${{ runner.temp }}/saheb-release
+
       - name: Check production runner access
         shell: bash
         run: |
           set -euo pipefail
           PROJECT_DIR="/var/www/saheb-gharanieh"
+          RELEASE_ARCHIVE="$RUNNER_TEMP/saheb-release/saheb-release.tar.gz"
           echo "Deploy runner: $(id -un) on $(hostname)"
-          test -d "$PROJECT_DIR/.git"
-          for path in "$PROJECT_DIR" "$PROJECT_DIR/.git" "$PROJECT_DIR/public" "$PROJECT_DIR/bootstrap/cache" "$PROJECT_DIR/storage"; do
+          test -d "$PROJECT_DIR"
+          test -f "$RELEASE_ARCHIVE"
+          tar -tzf "$RELEASE_ARCHIVE" >/dev/null
+          for path in "$PROJECT_DIR" "$PROJECT_DIR/app" "$PROJECT_DIR/database" "$PROJECT_DIR/public" "$PROJECT_DIR/resources" "$PROJECT_DIR/routes" "$PROJECT_DIR/bootstrap/cache" "$PROJECT_DIR/storage"; do
             test -w "$path" || { echo "No write access to $path" >&2; exit 1; }
           done
-          git -C "$PROJECT_DIR" fetch origin main
+          if [ -d "$PROJECT_DIR/vendor" ]; then
+            test -w "$PROJECT_DIR/vendor" || { echo "No write access to vendor dependencies" >&2; exit 1; }
+          fi
+          test -w "$PROJECT_DIR/database/database.sqlite" || { echo "No write access to production database" >&2; exit 1; }
 
       - name: Deploy to production server
         shell: bash
@@ -134,13 +164,11 @@ jobs:
           set -euo pipefail
 
           PROJECT_DIR="/var/www/saheb-gharanieh"
+          RELEASE_ARCHIVE="$RUNNER_TEMP/saheb-release/saheb-release.tar.gz"
           cd "$PROJECT_DIR"
 
-          echo "==> Current commit"
-          git rev-parse --short HEAD
-
-          echo "==> Reset to latest main"
-          git reset --hard origin/main
+          echo "==> Installing tested source and frontend build"
+          tar --no-same-owner -xzf "$RELEASE_ARCHIVE" -C "$PROJECT_DIR"
 
           echo "==> Installing PHP dependencies"
           composer install \
@@ -149,9 +177,6 @@ jobs:
             --prefer-dist \
             --no-progress \
             --optimize-autoloader
-
-          echo "==> Installing Node dependencies"
-          npm ci
 
           echo "==> Running database migrations"
           php artisan migrate --force
@@ -165,5 +190,5 @@ jobs:
           echo "==> Optimizing Laravel"
           php artisan optimize
 
-          echo "Deployment completed. Final commit:"
-          git rev-parse HEAD
+          printf '%s\n' "$GITHUB_SHA" > "$PROJECT_DIR/.deployed-sha"
+          echo "Deployment completed. Commit: $(cat "$PROJECT_DIR/.deployed-sha")"
