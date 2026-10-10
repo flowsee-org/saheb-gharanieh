@@ -150,20 +150,10 @@ jobs:
           test -d "$PROJECT_DIR"
           test -f "$RELEASE_ARCHIVE"
           tar -tzf "$RELEASE_ARCHIVE" >/dev/null
-          echo "Project directory: $(stat -c '%U:%G %A' "$PROJECT_DIR")"
-          echo "Vendor directory: $(stat -c '%U:%G %A' "$PROJECT_DIR/vendor" 2>/dev/null || echo missing)"
-          echo "PHP runtime user: $(stat -c '%U:%G' "$PROJECT_DIR/artisan" 2>/dev/null || true)"
-          if sudo -n true 2>/dev/null; then
-            echo "Passwordless sudo: available"
-          else
-            echo "Passwordless sudo: unavailable"
-          fi
           for path in "$PROJECT_DIR" "$PROJECT_DIR/app" "$PROJECT_DIR/database" "$PROJECT_DIR/public" "$PROJECT_DIR/resources" "$PROJECT_DIR/routes" "$PROJECT_DIR/bootstrap/cache" "$PROJECT_DIR/storage"; do
             test -w "$path" || { echo "No write access to $path" >&2; exit 1; }
           done
-          if [ -d "$PROJECT_DIR/vendor" ]; then
-            test -w "$PROJECT_DIR/vendor" || { echo "No write access to vendor dependencies" >&2; exit 1; }
-          fi
+          test -r "$PROJECT_DIR/vendor/autoload.php" || { echo "Production Composer autoloader is missing or unreadable" >&2; exit 1; }
           test -w "$PROJECT_DIR/database/database.sqlite" || { echo "No write access to production database" >&2; exit 1; }
 
       - name: Deploy to production server
@@ -173,18 +163,47 @@ jobs:
 
           PROJECT_DIR="/var/www/saheb-gharanieh"
           RELEASE_ARCHIVE="$RUNNER_TEMP/saheb-release/saheb-release.tar.gz"
+          VENDOR_NEXT="$PROJECT_DIR/.vendor-next-$GITHUB_SHA"
+          ORIGINAL_VENDOR="$PROJECT_DIR/.vendor-before-github-actions"
+          PREVIOUS_VENDOR="$PROJECT_DIR/.vendor-previous-$GITHUB_SHA"
           cd "$PROJECT_DIR"
 
           echo "==> Installing tested source and frontend build"
           tar --no-same-owner -xzf "$RELEASE_ARCHIVE" -C "$PROJECT_DIR"
 
           echo "==> Installing PHP dependencies"
-          composer install \
+          rm -rf "$VENDOR_NEXT"
+          COMPOSER_VENDOR_DIR="$VENDOR_NEXT" composer install \
             --no-dev \
             --no-interaction \
             --prefer-dist \
             --no-progress \
-            --optimize-autoloader
+            --optimize-autoloader \
+            --no-scripts
+
+          echo "==> Activating PHP dependencies"
+          if [ -e "$PROJECT_DIR/vendor" ]; then
+            if [ ! -e "$ORIGINAL_VENDOR" ]; then
+              mv "$PROJECT_DIR/vendor" "$ORIGINAL_VENDOR"
+              VENDOR_BACKUP="$ORIGINAL_VENDOR"
+            else
+              mv "$PROJECT_DIR/vendor" "$PREVIOUS_VENDOR"
+              VENDOR_BACKUP="$PREVIOUS_VENDOR"
+            fi
+          fi
+          if ! mv "$VENDOR_NEXT" "$PROJECT_DIR/vendor"; then
+            if [ -n "${VENDOR_BACKUP:-}" ] && [ -e "$VENDOR_BACKUP" ]; then
+              mv "$VENDOR_BACKUP" "$PROJECT_DIR/vendor"
+            fi
+            exit 1
+          fi
+          if [ -n "${VENDOR_BACKUP:-}" ] && [ "$VENDOR_BACKUP" = "$PREVIOUS_VENDOR" ]; then
+            rm -rf "$PREVIOUS_VENDOR"
+          fi
+
+          echo "==> Discovering Laravel packages"
+          php artisan package:discover --ansi
+          php artisan vendor:publish --tag=laravel-assets --ansi --force
 
           echo "==> Running database migrations"
           php artisan migrate --force
