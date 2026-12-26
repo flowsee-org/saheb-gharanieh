@@ -1,102 +1,102 @@
-# 🍽️ صاحبقرانیه (Saheb Gharanieh) - Digital Menu & Admin Panel
+# 🍽️ Saheb Gharanieh — Digital Menu & Admin Panel
 
-یک پلتفرم کامل و اختصاصی برای مدیریت منوی دیجیتال کافه/رستوران صاحبقرانیه، شامل پنل مدیریت پیشرفته و رابط کاربری مینیمال سمت مشتری. این سیستم با تمرکز بر تجربه کاربری (UX) روان و مدیریت یکپارچه محتوا طراحی و توسعه داده شده است.
+A complete, bespoke platform for managing the digital menu of the Saheb Gharanieh cafe/restaurant, including an advanced admin panel and a minimal customer-facing interface. The system is designed and developed with a focus on a smooth user experience (UX) and unified content management.
 
-توسعه‌یافته توسط **[استودیو فلوسی (Flowsee)](https://flowsee.ir)**.
-
----
-
-## ✨ ویژگی‌های کلیدی
-
-* **منوی دیجیتال هوشمند:** رابط کاربری واکنش‌گرا (Responsive) و چشم‌نواز برای مرور دسته‌بندی‌ها و محصولات توسط مشتریان.
-* **پنل مدیریت جامع:** مدیریت کامل محصولات (Products)، دسته‌بندی‌ها (Categories)، ویژگی‌ها (Features) و قیمت‌گذاری سریع و گروهی (Bulk Pricing).
-* **پشتیبانی از Dark/Light Mode:** سوئیچ خودکار و دستی بین قالب تاریک و روشن برای راحتی چشم کاربر.
-* **سیستم مدیریت تصاویر اختصاصی:** آپلود ایمن، فشرده‌سازی و مدیریت هوشمند آیکون‌ها و تصاویر با `ImageStore` و `Glyph Picker`.
-* **بومی‌سازی و تایپوگرافی بی‌نقص:** پشتیبانی کامل از زبان فارسی و اعداد شمسی (`Persian.php`) به همراه فونت‌های استاندارد (Vazirmatn، Ray، Montserrat).
-* **معماری ماژولار:** استفاده گسترده از Blade Components برای حفظ یکپارچگی کدها در بخش ادمین و کلاینت.
+Developed by **[Flowsee Studio](https://flowsee.ir)**.
 
 ---
 
-## 🛠 تکنولوژی‌های استفاده‌شده
+## ✨ Key Features
 
-این پروژه بر پایه معماری قدرتمند و مدرن توسعه یافته است:
+* **Smart digital menu:** a responsive, polished interface for browsing categories and products.
+* **Comprehensive admin panel:** full management of products, categories and features, with fast bulk pricing.
+* **Dark / Light mode support:** automatic and manual switching between dark and light themes for comfortable reading.
+* **Dedicated image management system:** secure uploads, compression and smart management of icons and images via `ImageStore` and `Glyph Picker`.
+* **Flawless localization & typography:** full Persian language support with solar-calendar numbers (`Persian.php`), alongside standard fonts (Vazirmatn, Ray, Montserrat).
+* **Modular architecture:** extensive use of Blade Components to keep the codebase consistent across the admin and customer-facing sections.
+
+---
+
+## 🛠 Tech Stack
+
+The project is built on a modern, powerful architecture:
 
 * **Back-end:** Laravel (PHP)
 * **Front-end:** HTML/CSS/JS, Laravel Blade Components
 * **Asset Manager:** Vite
 * **Database:** MySQL / PostgreSQL
-* **Web Server Configs:** Nginx (همراه با کانفیگ‌های امنیتی و مدیریت حجم آپلود)
+* **Web Server Configs:** Nginx (with security and upload-size configurations)
 
 ---
 
-## 🚀 راه‌اندازی پروژه (Installation)
+## 🚀 Installation
 
-برای اجرای این پروژه در محیط توسعه محلی (Localhost)، مراحل زیر را به ترتیب دنبال کنید:
+To run this project in your local development environment, follow the steps below in order:
 
-### ۱. پیش‌نیازها
+### 1. Prerequisites
 * PHP >= 8.2
 * Composer
 * Node.js & NPM
 * MySQL / PostgreSQL
 
-### ۲. نصب و پیکربندی
+### 2. Install & configure
 
-ابتدا مخزن را کلون کرده و وارد پوشه پروژه شوید:
+Clone the repository and enter the project directory:
 ```bash
 git clone https://github.com/flowsee-org/saheb-gharanieh.git
 cd saheb-gharanieh
 ```
 
-وابستگی‌های سمت سرور (PHP) و کلاینت (Node) را نصب کنید:
+Install the server-side (PHP) and client-side (Node) dependencies:
 ```bash
 composer install
 npm install
 ```
 
-فایل متغیرهای محیطی را ایجاد و کلید پروژه را تولید کنید:
+Create the environment file and generate the application key:
 ```bash
 cp .env.example .env
 php artisan key:generate
 ```
-*(پس از این مرحله، اطلاعات دیتابیس خود را در فایل `.env` وارد کنید.)*
+*(After this step, enter your database credentials in the `.env` file.)*
 
-جداول دیتابیس را ایجاد کرده و داده‌های اولیه (مانند حساب ادمین، تنظیمات پایه و دسته‌بندی‌های نمونه) را Seed کنید:
+Create the database tables and seed the initial data (such as the admin account, base settings and sample categories):
 ```bash
 php artisan migrate --seed
 ```
 
-فایل‌های استاتیک را بیلد کرده و سرور محلی را اجرا کنید:
+Build the static assets and start the local server:
 ```bash
 npm run build
 php artisan serve
 ```
-پروژه اکنون در آدرس `http://localhost:8000` در دسترس است.
+The project is now available at `http://localhost:8000`.
 
 ---
 
-## 📂 ساختار کلیدی پروژه
+## 📂 Key Project Structure
 
-* `app/Http/Controllers/Admin`: کنترلرهای اختصاصی پنل مدیریت (محصولات، دسته‌بندی‌ها، تنظیمات).
-* `app/Support`: کلاس‌های کمکی اختصاصی شامل بهینه‌ساز عکس (`ImageStore`)، پردازش متون فارسی (`Persian`) و مدیریت حجم آپلود (`UploadLimit`).
-* `resources/views/components`: کامپوننت‌های UI ماژولار (دکمه‌ها، فرم‌ها، آیکون‌های SVG اختصاصی).
-* `deploy/nginx/`: کانفیگ‌های آماده Nginx برای دیپلوی امن و بهینه روی سرور پروداکشن.
-* `tools/`: اسکریپت‌های کمکی (مانند `shot.mjs` و `logo.py`) برای تسک‌های جانبی.
+* `app/Http/Controllers/Admin`: dedicated admin panel controllers (products, categories, settings).
+* `app/Support`: bespoke helper classes, including the image optimizer (`ImageStore`), Persian text processing (`Persian`) and upload-limit management (`UploadLimit`).
+* `resources/views/components`: modular UI components (buttons, forms, custom SVG icons).
+* `deploy/nginx/`: ready-to-use Nginx configurations for secure, optimized production deployment.
+* `tools/`: helper scripts (such as `shot.mjs` and `logo.py`) for side tasks.
 
 ---
 
-## 🔒 دسترسی‌ها (Credentials)
+## 🔒 Credentials
 
-پس از اجرای `php artisan migrate --seed`، حساب کاربری پیش‌فرض ادمین ایجاد می‌شود. 
-برای مشاهده یا تغییر رمز عبور پیش‌فرض به فایل `database/seeders/AdminUserSeeder.php` مراجعه کنید یا از کامند اختصاصی زیر برای تغییر رمز ادمین استفاده نمایید:
+After running `php artisan migrate --seed`, a default admin account is created.
+To view or change the default password, see `database/seeders/AdminUserSeeder.php`, or use the dedicated command to change the admin password:
 ```bash
 php artisan admin:password
 ```
 
 ---
 
-## 🌍 دیپلوی (Deployment)
+## 🌍 Deployment
 
-برای دیپلوی روی سرور پروداکشن، کانفیگ‌های لازمِ Nginx برای محدودسازی دسترسی به فایل‌های حساس (`deny-user-ini.conf`) و تنظیمات محدودیت حجم آپلود (`upload-size.conf`) در پوشه `deploy/nginx` قرار داده شده‌اند. در سرور اصلی، حتماً دستور زیر را برای بهینه‌سازی اجرا کنید:
+For production deployment, the required Nginx configurations — access restriction for sensitive files (`deny-user-ini.conf`) and upload-size limits (`upload-size.conf`) — are located in the `deploy/nginx` directory. On the production server, be sure to run the following optimization commands:
 ```bash
 composer install --optimize-autoloader --no-dev
 php artisan config:cache
@@ -106,4 +106,5 @@ npm run build
 ```
 
 ---
-**توسعه و طراحی با ❤️ در استودیو فلوسی**
+
+**Designed and developed by Flowsee Studio.**
