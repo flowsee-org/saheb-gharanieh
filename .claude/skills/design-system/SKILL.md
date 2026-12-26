@@ -5,13 +5,13 @@ description: Creates implementation-ready design-system guidance with tokens, co
 
 <!-- TYPEUI_SH_MANAGED_START -->
 
-# داشبورد
+# Dashboard
 
 ## Mission
-Deliver implementation-ready design-system guidance for داشبورد that can be applied consistently across dashboard web app interfaces.
+Deliver implementation-ready design-system guidance for Dashboard that can be applied consistently across dashboard web app interfaces.
 
 ## Brand
-- Product/brand: داشبورد
+- Product/brand: Dashboard
 - URL: https://sgharanie.ir/wp-admin
 - Audience: authenticated users and operators
 - Product surface: dashboard web app
